@@ -1,120 +1,218 @@
-// main.dart - STARTER CODE
-// GitHub Collaborative Activity: Flutter Team Challenge
-// Replace your entire lib/main.dart file with this code
-
 import 'package:flutter/material.dart';
 
-// The main entry point of the app
-void main() {
-  runApp(MyApp());
+void main() => runApp(const ThemeDemoApp());
+
+class ThemeDemoApp extends StatefulWidget {
+  const ThemeDemoApp({super.key});
+  @override
+  State<ThemeDemoApp> createState() => _ThemeDemoAppState();
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class _ThemeDemoAppState extends State<ThemeDemoApp> {
+  bool isDark = false;
 
-  // This widget is the root of your application.
+  ThemeData get _lightTheme => ThemeData(
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: const Color(0xFFF3F5F7),
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFF1976D2),
+          secondary: Color(0xFFE0E0E0), // used by the circle/card
+          surface: Colors.white,
+        ),
+        cardTheme: const CardThemeData(
+          color: Colors.white,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+          ),
+        ),
+        useMaterial3: true,
+      );
+
+  ThemeData get _darkTheme => ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF000000),
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFF1976D2),
+          secondary: Colors.white, // circle becomes white in dark mode
+          surface: Color(0xFF1F1F1F),
+        ),
+        cardTheme: const CardThemeData(
+          color: Color(0xFF1F1F1F),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+          ),
+        ),
+        useMaterial3: true,
+      );
+
+  void _toggle(bool value) => setState(() => isDark = value);
+
+  void _setTheme(bool dark) => setState(() => isDark = dark);
+
   @override
   Widget build(BuildContext context) {
-    final seed = _themes[_themeIndex];
-
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+      title: 'Theme Demo',
+      debugShowCheckedModeBanner: false,
+      theme: _lightTheme,
+      darkTheme: _darkTheme,
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+      home: ThemeDemoScreen(
+        isDark: isDark,
+        onSwitch: _toggle,
+        onSetTheme: _setTheme,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+class ThemeDemoScreen extends StatelessWidget {
+  final bool isDark;
+  final ValueChanged<bool> onSwitch;
+  final ValueChanged<bool> onSetTheme;
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+  const ThemeDemoScreen({
+    super.key,
+    required this.isDark,
+    required this.onSwitch,
+    required this.onSetTheme,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+        centerTitle: true,
+        title: const Text('Theme Demo'),
+        backgroundColor: theme.colorScheme.surface,
+        elevation: 0,
       ),
-      body: Center(
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            // ======== Top Info Card (with phone icon & text) ========
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                child: Column(
+                  children: [
+                    Icon(Icons.phone_iphone,
+                        size: 36, color: theme.colorScheme.primary),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Mobile App Development Testing',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Demonstrating theme switching with smooth animations',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 20),
+                    // Animated circle matching Part 2 requirement
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 600),
+                      curve: Curves.easeInOut,
+                      height: 120,
+                      width: 120,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.secondary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // ======== Theme Settings Card (sun • switch • moon + label) ========
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('Theme Settings',
+                          style: theme.textTheme.titleMedium),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Icon(Icons.wb_sunny_rounded, size: 24),
+                        Switch(
+                          value: isDark,
+                          onChanged: onSwitch,
+                          activeColor: theme.colorScheme.primary,
+                        ),
+                        const Icon(Icons.nightlight_round, size: 24),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        isDark ? 'Dark Mode' : 'Light Mode',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // ======== Bottom buttons: Light | Dark ========
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => onSetTheme(false),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor:
+                          isDark ? theme.colorScheme.surface : theme.colorScheme.primary,
+                      foregroundColor:
+                          isDark ? theme.colorScheme.onSurface : Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: const Text('Light'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => onSetTheme(true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor:
+                          isDark ? theme.colorScheme.primary : theme.colorScheme.surface,
+                      foregroundColor:
+                          isDark ? Colors.white : theme.colorScheme.onSurface,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: const Text('Dark'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
       ),
     );
   }
